@@ -112,4 +112,58 @@ TEST_CASE("Test correctness of: stringToGame, gameToString, generateMoves, reada
         CHECK(moves_vec_sol == moves_vec_calc);
     }
 }
+TEST_CASE("isGameOver: roter Wächter erreicht Ziel") {
+    Game game{};
+    game.bitBoards[T_G] = 1ULL << 57; // Feld 57 = unteres Ziel
+    game.bitBoards[C_R] = game.bitBoards[T_G];
+    game.bitBoards[C_B] = 0;
+
+    game.generateMoves();
+    CHECK(game.isGameOver() == true);
+}
+
+TEST_CASE("isGameOver: blauer Wächter erreicht Ziel") {
+    Game game{};
+    game.bitBoards[T_G] = 1ULL << 4; // Feld 4 = oberes Ziel
+    game.bitBoards[C_B] = game.bitBoards[T_G];
+    game.bitBoards[C_R] = 0;
+
+    game.generateMoves();
+    CHECK(game.isGameOver() == true);
+}
+
+TEST_CASE("isGameOver: Wächter wurde geschlagen (nur 1 übrig)") {
+    Game game{};
+    game.bitBoards[T_G] = 1ULL << 10; // nur 1 Wächter noch im Spiel
+    game.bitBoards[C_B] = 1ULL << 10;
+    game.bitBoards[C_R] = 0;
+
+    game.generateMoves();
+    CHECK(game.isGameOver() == true);
+}
+
+TEST_CASE("isGameOver: keine Züge mehr verfügbar") {
+    Game game{};
+    game.bitBoards[T_G] = (1ULL << 5) | (1ULL << 10);
+    game.bitBoards[C_R] = 1ULL << 5;
+    game.bitBoards[C_B] = 1ULL << 10;
+
+    // blockierte Situation (keine echten Züge möglich)
+    // generateMoves wird trotzdem aufgerufen
+    game.generateMoves();
+    game.moves[0] = 0; // Manuelle Blockade 
+    
+    CHECK(game.isGameOver() == true);
+}
+
+TEST_CASE("isGameOver: Spiel läuft normal") {
+    Game game{};
+    game.bitBoards[T_G] = (1ULL << 5) | (1ULL << 10);
+    game.bitBoards[C_R] = 1ULL << 5;
+    game.bitBoards[C_B] = 1ULL << 10;
+
+    game.generateMoves(); 
+    CHECK(game.isGameOver() == false);
+}
+
 
