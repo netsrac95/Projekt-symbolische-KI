@@ -110,3 +110,11 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
         target_link_libraries(benchmarks PRIVATE gcov)
     endif ()
 endif()
+add_executable(bot
+    src/network_client.cpp
+    src/AI.cpp
+    src/Utils.cpp
+    src/game.cpp
+)
+
+target_include_directories(bot PRIVATE include)
